@@ -5,6 +5,7 @@ REST API for a personal list of books, movies, series and games. Node.js runs th
 ## Docs
 
 - `PRD.md`: read before you change behavior that users see: endpoints, validation, the completion rule, sessions, or anything listed there as an open question.
+- `ROADMAP.md`: read before you choose or start the next task.
 
 ## Reuse before you write
 
