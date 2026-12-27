@@ -245,6 +245,84 @@ describe("GET /media with sort", () => {
   });
 });
 
+describe("GET /media with type", () => {
+  type ItemInput = { type: string; status?: string; rating?: number };
+
+  // Created oldest first: "A" is the oldest, "F" the newest.
+  const items: [string, ItemInput][] = [
+    ["A", { type: "game", status: "completed", rating: 3 }],
+    ["B", { type: "book" }],
+    ["C", { type: "game", status: "completed", rating: 5 }],
+    ["D", { type: "game", status: "completed" }],
+    ["E", { type: "book", status: "completed", rating: 4 }],
+    ["F", { type: "game", status: "in_progress" }],
+  ];
+
+  beforeEach(async () => {
+    for (const [title, input] of items) {
+      await agent.post("/media").send({ title, ...input });
+    }
+  });
+
+  async function titles(query: string): Promise<string[]> {
+    const res = await agent.get(`/media${query}`);
+    expect(res.status).toBe(200);
+    return (res.body as { items: { title: string }[] }).items.map(
+      (item) => item.title,
+    );
+  }
+
+  it("lists all types without type", async () => {
+    expect(await titles("")).toEqual(["F", "E", "D", "C", "B", "A"]);
+  });
+
+  it("lists only items of the selected type and counts only them", async () => {
+    const res = await agent.get("/media?type=book");
+
+    expect(res.body).toMatchObject({
+      items: [{ title: "E" }, { title: "B" }],
+      totalItems: 2,
+      totalPages: 1,
+    });
+  });
+
+  it("returns an empty list when no item has the selected type", async () => {
+    const res = await agent.get("/media?type=movie");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ items: [], totalItems: 0, totalPages: 0 });
+  });
+
+  it("combines with status, sort and pages", async () => {
+    expect(await titles("?type=game&status=completed&sort=rating")).toEqual([
+      "C",
+      "A",
+      "D",
+    ]);
+
+    const res = await agent.get(
+      "/media?type=game&status=completed&sort=rating&perPage=2&page=2",
+    );
+    expect(res.body).toMatchObject({
+      items: [{ title: "D" }],
+      totalItems: 3,
+      totalPages: 2,
+    });
+  });
+
+  it.each([
+    ["an unknown value", "?type=music"],
+    ["a value in another case", "?type=Book"],
+    ["an empty value", "?type="],
+    ["a repeated parameter", "?type=book&type=game"],
+  ])("rejects %s", async (_case, query) => {
+    const res = await agent.get(`/media${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.type");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);
