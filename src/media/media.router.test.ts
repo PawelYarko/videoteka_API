@@ -161,6 +161,90 @@ describe("GET /media", () => {
   });
 });
 
+describe("GET /media with sort", () => {
+  type ItemInput = { status?: string; rating?: number };
+
+  // Created oldest first: "A" is the oldest, "F" the newest.
+  const items: [string, ItemInput][] = [
+    ["A", { status: "completed", rating: 3 }],
+    ["B", { status: "planned" }],
+    ["C", { status: "completed", rating: 5 }],
+    ["D", { status: "completed" }],
+    ["E", { status: "completed", rating: 3 }],
+    ["F", { status: "in_progress" }],
+  ];
+
+  beforeEach(async () => {
+    for (const [title, input] of items) {
+      await agent.post("/media").send({ title, type: "book", ...input });
+    }
+  });
+
+  async function titles(query: string): Promise<string[]> {
+    const res = await agent.get(`/media${query}`);
+    expect(res.status).toBe(200);
+    return (res.body as { items: { title: string }[] }).items.map(
+      (item) => item.title,
+    );
+  }
+
+  it("lists the newest items first with sort=newest, as without sort", async () => {
+    expect(await titles("?sort=newest")).toEqual([
+      "F",
+      "E",
+      "D",
+      "C",
+      "B",
+      "A",
+    ]);
+    expect(await titles("")).toEqual(await titles("?sort=newest"));
+  });
+
+  it("lists by rating, highest first, then items without a rating, each group newest first", async () => {
+    expect(await titles("?sort=rating")).toEqual([
+      "C",
+      "E",
+      "A",
+      "F",
+      "D",
+      "B",
+    ]);
+  });
+
+  it("sorts after filtering by status", async () => {
+    const res = await agent.get("/media?status=completed&sort=rating");
+
+    expect(res.body).toMatchObject({
+      items: [{ title: "C" }, { title: "E" }, { title: "A" }, { title: "D" }],
+      totalItems: 4,
+    });
+  });
+
+  it("splits the sorted list into pages without gaps or repeats", async () => {
+    const pages = [];
+    for (const page of [1, 2, 3]) {
+      pages.push(...(await titles(`?sort=rating&perPage=2&page=${page}`)));
+    }
+    const res = await agent.get("/media?sort=rating&perPage=2");
+
+    expect(await titles("?sort=rating&perPage=2&page=2")).toEqual(["A", "F"]);
+    expect(pages).toEqual(await titles("?sort=rating"));
+    expect(res.body).toMatchObject({ totalItems: 6, totalPages: 3 });
+  });
+
+  it.each([
+    ["an unknown value", "?sort=title"],
+    ["a value in another case", "?sort=Rating"],
+    ["an empty value", "?sort="],
+    ["a repeated parameter", "?sort=rating&sort=newest"],
+  ])("rejects %s", async (_case, query) => {
+    const res = await agent.get(`/media${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.sort");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);
