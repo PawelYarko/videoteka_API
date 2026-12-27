@@ -7,6 +7,7 @@ REST API for a personal list of books, movies, series and games. Node.js runs th
 - `PRD.md`: read before you change behavior that users see: endpoints, validation, the completion rule, sessions, or anything listed there as an open question.
 - `ROADMAP.md`: read before you choose or start the next task.
 - `specs/`: read the feature's spec before you build or change that feature.
+- `docs/openapi.yaml`: describes every endpoint. Change it in the same change as the endpoint: `npm test` fails when the endpoints in the code and in the description differ, but it does not compare fields, so update those yourself.
 
 ## Reuse before you write
 
@@ -48,5 +49,4 @@ npm run format:check
 - Request bodies use `z.strictObject`, so unknown keys are a 400. The list query uses `z.object`, so unknown query parameters are dropped.
 - A business-rule violation is thrown as a `ZodError` with a field `path`, so the client gets the same 400 shape as for a validation error.
 - `npm test` deletes `test.db` and applies the migrations to it (`vitest.global-setup.ts`). Test files run one at a time because they share that database.
-- `docs/openapi.yaml` describes every endpoint. Change it in the same change as the endpoint: `npm test` fails when the endpoints in the code and in the description differ, but it does not compare fields, so update those yourself.
 - `npm run db:reset` deletes all data in `dev.db`. Prisma stops it when an AI agent runs it, so ask the user first. The seed uses `create`, so it runs only on an empty database.
