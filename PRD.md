@@ -37,13 +37,13 @@ Items:
 
 List:
 
-14. The list is sorted newest first. A page holds 20 items by default and 100 at most.
+14. The list is sorted newest first by default. With `sort=rating` it is sorted by rating, highest first; items without a rating come last; items with the same rating, and items without one, are newest first. A page holds 20 items by default and 100 at most.
 
 ## Open questions
 
 1. When an item leaves `completed`, should the rating and completion date be cleared (current behavior), or kept, for example for a re-read or re-watch?
 2. Should the client be able to set the completion date, for example for something finished in the past?
-3. Which filters, sorting and search does the list need beyond the status filter: type, title, rating, completion date?
+3. Which filters, sorting and search does the list need beyond the status filter and the rating sort: type, title, a rating filter, completion date?
 4. Should a business-rule violation, such as a rating on an item that is not completed, return 400 (current behavior) or another code such as 409 or 422?
 5. Which account features are needed: change password, delete account, log out of all devices, a limit on login attempts?
 6. Is 7 days the right session length? Should activity extend a session?

@@ -27,8 +27,8 @@ Middleware and helpers:
 Schemas:
 
 - `src/auth/auth.schema.ts`: `registerSchema`, `loginSchema`.
-- `src/media/media.schema.ts`: `mediaTypeSchema`, `mediaStatusSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`, and their inferred types.
-- Build enum schemas from the generated Prisma enums (`z.enum(MediaStatus)`), so the database stays the single source of truth.
+- `src/media/media.schema.ts`: `mediaTypeSchema`, `mediaStatusSchema`, `mediaSortSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`, and their inferred types.
+- Build enum schemas for values stored in the database from the generated Prisma enums (`z.enum(MediaStatus)`), so the database stays the single source of truth.
 
 ## Checks
 

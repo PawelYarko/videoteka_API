@@ -128,8 +128,9 @@ paths:
       tags: [media]
       summary: List own items
       description: >
-        Own items only, newest first, in pages. Unknown query parameters
-        are ignored.
+        Own items only, in pages: filtered by `status`, then sorted by
+        `sort`, then split into pages. `totalItems` and `totalPages` do not
+        depend on `sort`. Unknown query parameters are ignored.
       security:
         - sessionCookie: []
       parameters:
@@ -138,6 +139,17 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: >
+            `newest`: newest first. `rating`: highest rating first, then
+            items without a rating; items with the same rating, and items
+            without one, are newest first. The value is case-sensitive; an
+            empty, repeated or unknown value is a 400.
+          schema:
+            type: string
+            enum: [newest, rating]
+            default: newest
         - name: page
           in: query
           schema:
