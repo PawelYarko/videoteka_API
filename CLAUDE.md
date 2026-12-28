@@ -6,6 +6,8 @@ REST API for a personal list of books, movies, series and games. Node.js runs th
 
 - `PRD.md`: read before you change behavior that users see: endpoints, validation, the completion rule, sessions, or anything listed there as an open question.
 - `ROADMAP.md`: read before you choose or start the next task.
+- `specs/`: read the feature's spec before you build or change that feature.
+- `docs/openapi.yaml`: describes every endpoint. Change it in the same change as the endpoint: `npm test` fails when the endpoints in the code and in the description differ, but it does not compare fields, so update those yourself.
 
 ## Reuse before you write
 
