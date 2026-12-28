@@ -12,7 +12,7 @@ Each user is one person with one account and one personal list. Users never see 
 
 - **Account**: register with email and password, log in, log out, see the current user. Login gives a session cookie.
 - **Media items**: create, read, update and delete own items. Each item has a title, a type, a status, an optional rating and a completion date.
-- **List**: own items, newest first, in pages, with an optional filter by status.
+- **List**: own items, newest first, in pages, with optional filters by status and by type.
 
 ## Business rules
 
@@ -43,7 +43,7 @@ List:
 
 1. When an item leaves `completed`, should the rating and completion date be cleared (current behavior), or kept, for example for a re-read or re-watch?
 2. Should the client be able to set the completion date, for example for something finished in the past?
-3. Which filters, sorting and search does the list need beyond the status filter and the rating sort: type, title, a rating filter, completion date?
+3. Which filters, sorting and search does the list need beyond the status and type filters and the rating sort: title, a rating filter, completion date?
 4. Should a business-rule violation, such as a rating on an item that is not completed, return 400 (current behavior) or another code such as 409 or 422?
 5. Which account features are needed: change password, delete account, log out of all devices, a limit on login attempts?
 6. Is 7 days the right session length? Should activity extend a session?

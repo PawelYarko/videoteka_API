@@ -128,12 +128,20 @@ paths:
       tags: [media]
       summary: List own items
       description: >
-        Own items only, in pages: filtered by `status`, then sorted by
-        `sort`, then split into pages. `totalItems` and `totalPages` do not
+        Own items only, in pages: filtered by `type` and `status`, then
+        sorted by `sort`, then split into pages. `totalItems` and
+        `totalPages` count only the items that match the filters and do not
         depend on `sort`. Unknown query parameters are ignored.
       security:
         - sessionCookie: []
       parameters:
+        - name: type
+          in: query
+          description: >
+            Return only items of this type. One type per request. The value
+            is case-sensitive; an empty, repeated or unknown value is a 400.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: status
           in: query
           description: Return only items with this status.
@@ -171,7 +179,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/MediaPage"
         "400":
-          $ref: "#/components/responses/InvalidParameters"
+          description: A query parameter fails validation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+              example:
+                message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                errors:
+                  type:
+                    - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":
